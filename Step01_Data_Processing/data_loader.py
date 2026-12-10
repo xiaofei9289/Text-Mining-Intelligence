@@ -35,3 +35,19 @@ def standardize_corpus(
         pl.lit(source_id).alias("source_id"),
         *[pl.col(name) for name in metadata_fields],
     )
+
+
+def collect_documents(corpus: pl.LazyFrame, max_documents: int) -> pl.DataFrame:
+    """Materialize a bounded corpus without silently truncating it."""
+    if max_documents < 1:
+        raise ValueError("max_documents must be positive")
+    documents = (
+        corpus.select("document_id", "text")
+        .limit(max_documents + 1)
+        .collect(engine="streaming")
+    )
+    if documents.height > max_documents:
+        raise ValueError("Corpus exceeds max_documents")
+    if documents.is_empty():
+        raise ValueError("Cannot read empty corpus")
+    return documents

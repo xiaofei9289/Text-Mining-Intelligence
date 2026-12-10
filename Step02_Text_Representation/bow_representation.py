@@ -1,4 +1,3 @@
-import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -13,6 +12,9 @@ from scipy.sparse import (
 from sklearn.feature_extraction.text import (
     CountVectorizer,
 )
+
+from Common.artifact_io import read_json, write_json
+from Step01_Data_Processing.data_loader import collect_documents
 
 from Step02_Text_Representation.text_preprocessing import (
     build_lexical_analyzer,
@@ -37,25 +39,7 @@ def build_bow(
 ) -> BoWRepresentation:
     """Build a sparse document-term representation."""
 
-    if max_documents < 1:
-        raise ValueError(
-            "max_documents must be positive"
-        )
-
-    documents = (
-        corpus.select("document_id", "text")
-        .limit(max_documents + 1)
-        .collect(engine="streaming")
-    )
-
-    if documents.height > max_documents:
-        raise ValueError(
-            "Corpus exceeds max_documents. "
-            "Select a smaller corpus before building BoW."
-        )
-
-    if documents.is_empty():
-        raise ValueError("Cannot build BoW from empty corpus")
+    documents = collect_documents(corpus, max_documents)
 
     analyzer = build_lexical_analyzer(
         stop_words=stop_words
@@ -100,10 +84,7 @@ def save_bow(
 
     output_dir = Path(output_dir)
 
-    output_dir.mkdir(
-        parents=True,
-        exist_ok=False,
-    )
+    output_dir.mkdir(parents=True, exist_ok=False)
 
     matrix_path = output_dir / "bow_matrix.npz"
     metadata_path = output_dir / "bow_metadata.json"
@@ -119,14 +100,7 @@ def save_bow(
         "parameters": representation.parameters,
     }
 
-    metadata_path.write_text(
-        json.dumps(
-            metadata,
-            ensure_ascii=False,
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+    write_json(metadata_path, metadata)
 
     return [matrix_path, metadata_path]
 
@@ -142,11 +116,7 @@ def load_bow(
         load_npz(input_dir / "bow_matrix.npz")
     )
 
-    metadata = json.loads(
-        (input_dir / "bow_metadata.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    metadata = read_json(input_dir / "bow_metadata.json")
 
     document_ids = metadata["document_ids"]
     vocabulary = metadata["vocabulary"]

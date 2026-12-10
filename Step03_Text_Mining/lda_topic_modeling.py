@@ -1,4 +1,3 @@
-import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -8,6 +7,8 @@ import sklearn
 from sklearn.decomposition import (
     LatentDirichletAllocation,
 )
+
+from Common.artifact_io import read_json, write_json
 
 from Step02_Text_Representation.bow_representation import (
     BoWRepresentation,
@@ -198,10 +199,7 @@ def save_lda(
 
     output_dir = Path(output_dir)
 
-    output_dir.mkdir(
-        parents=True,
-        exist_ok=False,
-    )
+    output_dir.mkdir(parents=True, exist_ok=False)
 
     matrix_path = output_dir / "lda_matrices.npz"
     metadata_path = output_dir / "lda_metadata.json"
@@ -220,14 +218,7 @@ def save_lda(
         "diagnostics": result.diagnostics,
     }
 
-    metadata_path.write_text(
-        json.dumps(
-            metadata,
-            ensure_ascii=False,
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+    write_json(metadata_path, metadata)
 
     return [matrix_path, metadata_path]
 
@@ -247,11 +238,7 @@ def load_lda(
         topic_word = matrices["topic_word"]
         valid_mask = matrices["valid_document_mask"]
 
-    metadata = json.loads(
-        (input_dir / "lda_metadata.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    metadata = read_json(input_dir / "lda_metadata.json")
 
     document_ids = metadata["document_ids"]
     vocabulary = metadata["vocabulary"]

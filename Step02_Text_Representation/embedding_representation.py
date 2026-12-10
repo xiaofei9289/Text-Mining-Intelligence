@@ -1,10 +1,12 @@
-import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 import polars as pl
+
+from Common.artifact_io import read_json, write_json
+from Step01_Data_Processing.data_loader import collect_documents
 
 
 @dataclass
@@ -86,19 +88,7 @@ def build_embeddings(
             "must be positive"
         )
 
-    documents = (
-        corpus.select("document_id", "text")
-        .limit(max_documents + 1)
-        .collect(engine="streaming")
-    )
-
-    if documents.is_empty():
-        raise ValueError("Cannot encode empty corpus")
-
-    if documents.height > max_documents:
-        raise ValueError(
-            "Corpus exceeds max_documents"
-        )
+    documents = collect_documents(corpus, max_documents)
 
     model, diagnostics = _load_encoder(
         model_id,
@@ -198,10 +188,7 @@ def save_embeddings(
 
     output_dir = Path(output_dir)
 
-    output_dir.mkdir(
-        parents=True,
-        exist_ok=False,
-    )
+    output_dir.mkdir(parents=True, exist_ok=False)
 
     matrix_path = output_dir / "embedding_matrix.npy"
     metadata_path = output_dir / "embedding_metadata.json"
@@ -218,14 +205,7 @@ def save_embeddings(
         "diagnostics": representation.diagnostics,
     }
 
-    metadata_path.write_text(
-        json.dumps(
-            metadata,
-            ensure_ascii=False,
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+    write_json(metadata_path, metadata)
 
     return [matrix_path, metadata_path]
 
@@ -243,10 +223,7 @@ def load_embeddings(
         mmap_mode="r",
     )
 
-    metadata = json.loads(
-        (input_dir / "embedding_metadata.json")
-        .read_text(encoding="utf-8")
-    )
+    metadata = read_json(input_dir / "embedding_metadata.json")
 
     document_ids = metadata["document_ids"]
     diagnostics = metadata["diagnostics"]

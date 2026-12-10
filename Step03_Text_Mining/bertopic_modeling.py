@@ -1,4 +1,3 @@
-import json
 from dataclasses import dataclass
 from importlib.metadata import version
 from pathlib import Path
@@ -7,6 +6,8 @@ import numpy as np
 import polars as pl
 
 from sklearn.feature_extraction.text import CountVectorizer
+
+from Common.artifact_io import read_json, write_json
 
 from Step02_Text_Representation.text_preprocessing import (
     build_lexical_analyzer,
@@ -315,10 +316,7 @@ def save_bertopic(
 
     output_dir = Path(output_dir)
 
-    output_dir.mkdir(
-        parents=True,
-        exist_ok=False,
-    )
+    output_dir.mkdir(parents=True, exist_ok=False)
 
     assignments_path = (
         output_dir / "topic_assignments.parquet"
@@ -338,14 +336,7 @@ def save_bertopic(
         "diagnostics": result.diagnostics,
     }
 
-    metadata_path.write_text(
-        json.dumps(
-            metadata,
-            ensure_ascii=False,
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+    write_json(metadata_path, metadata)
 
     return [assignments_path, metadata_path]
 
@@ -361,10 +352,7 @@ def load_bertopic(
         input_dir / "topic_assignments.parquet"
     )
 
-    metadata = json.loads(
-        (input_dir / "bertopic_metadata.json")
-        .read_text(encoding="utf-8")
-    )
+    metadata = read_json(input_dir / "bertopic_metadata.json")
 
     if (
         assignments.height
