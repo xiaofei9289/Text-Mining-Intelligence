@@ -100,59 +100,31 @@ def build_embeddings(
 
     dimension = model.get_sentence_embedding_dimension()
 
-    matrix = np.empty(
-        (documents.height, dimension),
-        dtype=np.float32,
-    )
-
-    for start in range(
-        0,
-        documents.height,
-        batch_size,
-    ):
-        texts = (
-            documents.slice(start, batch_size)
-            .get_column("text")
-            .to_list()
-        )
-
-        vectors = model.encode(
-            texts,
+    matrix = np.asarray(
+        model.encode(
+            documents["text"].to_list(),
             batch_size=batch_size,
             prompt="",
             convert_to_numpy=True,
             normalize_embeddings=False,
             show_progress_bar=False,
-        )
+        ),
+        dtype=np.float32,
+    )
 
-        vectors = np.asarray(
-            vectors,
-            dtype=np.float32,
-        )
+    if matrix.shape != (documents.height, dimension):
+        raise ValueError("Unexpected embedding shape")
 
-        if vectors.shape != (len(texts), dimension):
-            raise ValueError(
-                "Unexpected embedding shape"
-            )
+    # Normalize after converting to float32, including BF16 model outputs.
+    norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+    if (
+        not np.isfinite(matrix).all()
+        or not np.isfinite(norms).all()
+        or (norms == 0).any()
+    ):
+        raise ValueError("Invalid embedding vectors")
 
-        norms = np.linalg.norm(
-            vectors,
-            axis=1,
-            keepdims=True,
-        )
-
-        if (
-            not np.isfinite(vectors).all()
-            or not np.isfinite(norms).all()
-            or (norms == 0).any()
-        ):
-            raise ValueError(
-                "Invalid embedding vectors"
-            )
-
-        matrix[start:start + len(texts)] = (
-            vectors / norms
-        )
+    matrix = matrix / norms
 
     return EmbeddingRepresentation(
         matrix=matrix,

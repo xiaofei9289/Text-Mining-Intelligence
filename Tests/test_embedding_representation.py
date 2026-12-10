@@ -20,13 +20,13 @@ TEST_REVISION = "a" * 40
 
 class MockEncoder:
     def __init__(self):
-        self.batches = []
+        self.calls = []
 
     def get_sentence_embedding_dimension(self):
         return 3
 
     def encode(self, texts, **kwargs):
-        self.batches.append(list(texts))
+        self.calls.append((list(texts), kwargs))
 
         return np.array(
             [
@@ -111,15 +111,16 @@ def test_embedding_shape_and_mapping(encoder):
 def test_original_text_preserved(encoder):
     build(batch_size=2)
 
-    assert encoder.batches == [
-        [
-            "Good food!",
-            "Excellent Service.",
-        ],
-        [
-            "The price is not high.",
-        ],
-    ]
+    assert encoder.calls == [(
+        ["Good food!", "Excellent Service.", "The price is not high."],
+        {
+            "batch_size": 2,
+            "prompt": "",
+            "convert_to_numpy": True,
+            "normalize_embeddings": False,
+            "show_progress_bar": False,
+        },
+    )]
 
 
 def test_normalization(encoder):
@@ -163,7 +164,7 @@ def test_document_limit(encoder):
     ):
         build(max_documents=2)
 
-    assert encoder.batches == []
+    assert encoder.calls == []
 
 
 def test_empty_corpus(encoder):
@@ -386,7 +387,10 @@ def test_cross_domain_embeddings(
 
     assert result.document_ids == expected_ids
 
-    assert len(encoder.batches) == 3
+    assert len(encoder.calls) == 1
+    texts, options = encoder.calls[0]
+    assert texts == corpus.select("text").collect(engine="streaming")["text"].to_list()
+    assert options["batch_size"] == 2
 
     np.testing.assert_allclose(
         np.linalg.norm(
