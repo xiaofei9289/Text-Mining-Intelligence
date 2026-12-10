@@ -9,6 +9,14 @@ dependencies = [
     "scikit-learn>=1.10.0",
 ]
 
+[project.optional-dependencies]
+embedding = [
+    "huggingface-hub>=2.6.0",
+    "sentence-transformers>=6.3.0",
+    "torch>=2.15.0",
+    "transformers>=4.51.0",
+]
+
 [dependency-groups]
 dev = ["pytest"]
 
