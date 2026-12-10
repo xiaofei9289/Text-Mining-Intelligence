@@ -1,0 +1,32 @@
+# Operating System
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Testing
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local Data and Outputs
+/Data/
+/Outputs/
+
+# Historical Reference Documents
+/00handover_document/
+
+# Cursor hook ephemeral state
+.cursor/hooks/.terminal_log_counter
+.cursor/hooks/.last_user_cmd
+
+# Local terminal run logs
+/Logs/terminal_runs.tsv
