@@ -1,5 +1,4 @@
 from collections.abc import Callable
-
 from sklearn.feature_extraction.text import CountVectorizer
 
 
@@ -11,15 +10,13 @@ def build_lexical_analyzer(
     token_pattern: str = TOKEN_PATTERN,
     stop_words: list[str] | None = None,
     strip_accents: str | None = None,
+    ngram_range: tuple[int, int] = (1, 1),
 ) -> Callable[[str], list[str]]:
-    """Build a reusable lexical analyzer for text representation."""
-
-    vectorizer = CountVectorizer(
+    """Build a lexical analyzer using scikit-learn."""
+    return CountVectorizer(
         lowercase=lowercase,
         token_pattern=token_pattern,
         stop_words=stop_words,
         strip_accents=strip_accents,
-        ngram_range=(1, 1),
-    )
-
-    return vectorizer.build_analyzer()
+        ngram_range=ngram_range,
+    ).build_analyzer()
