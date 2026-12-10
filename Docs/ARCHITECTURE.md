@@ -64,6 +64,35 @@ Output:
 - Source references
 - Corpus membership records
 
+#### Data Processing Technology
+
+- Processing engine: Polars
+- Execution model: Lazy Execution
+- Large-scale execution: Streaming
+- Storage format: Parquet
+
+Use native Polars expressions for data processing
+instead of Python row-by-row operations.
+
+The logical Document contract is retained.
+
+Large-scale corpora use a columnar representation
+with three required columns:
+
+- document_id
+- text
+- source_id
+
+Additional columns represent domain-specific metadata.
+
+Use explicit source schemas.
+
+Prefer lazy scans and streaming sinks for large
+datasets. Materialize complete results only when
+required.
+
+Performance claims must be supported by benchmarks.
+
 ### Step 02 - Text Representation
 
 Input:
