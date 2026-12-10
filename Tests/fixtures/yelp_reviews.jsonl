@@ -1,0 +1,6 @@
+{"review_id":"r001","business_id":"b001","text":"The food was delicious and the service was excellent.","stars":5,"date":"2025-01-10"}
+{"review_id":"r002","business_id":"b001","text":"The food was fresh but the service was slow.","stars":3,"date":"2025-01-20"}
+{"review_id":"r003","business_id":"b002","text":"The restaurant was clean and the staff were friendly.","stars":5,"date":"2025-02-10"}
+{"review_id":"r004","business_id":"b002","text":"The food was cold and the service was terrible.","stars":1,"date":"2025-02-20"}
+{"review_id":"r005","business_id":"b003","text":"Great food and reasonable prices.","stars":5,"date":"2025-03-10"}
+{"review_id":"r006","business_id":"b003","text":"The prices were too high and the waiting time was long.","stars":2,"date":"2025-03-20"}
