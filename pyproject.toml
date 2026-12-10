@@ -21,6 +21,9 @@ topic = [
     "hdbscan>=0.8.44",
     "umap-learn>=0.6.0",
 ]
+evaluation = [
+    "gensim==4.4.0",
+]
 
 [dependency-groups]
 dev = ["pytest"]
