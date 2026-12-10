@@ -211,69 +211,40 @@ def fit_bertopic(
         "membership_strength": strengths,
     })
 
-    counts = (
-        assignments
+    grouped = (
+        assignments.filter(pl.col("topic_id") >= 0)
+        .sort(
+            ["topic_id", "membership_strength", "document_id"],
+            descending=[False, True, False],
+        )
         .group_by("topic_id")
-        .agg(pl.len().alias("document_count"))
+        .agg(
+            pl.len().alias("document_count"),
+            pl.struct("document_id", "membership_strength")
+            .head(top_documents)
+            .alias("representative_documents"),
+        )
         .sort("topic_id")
     )
 
-    topics = {}
-
-    for row in counts.iter_rows(named=True):
+    topics = []
+    for row in grouped.iter_rows(named=True):
         topic_id = row["topic_id"]
-
-        if topic_id == -1:
-            continue
-
-        count = row["document_count"]
-
-        topics[topic_id] = {
-            "topic_id": topic_id,
-            "document_count": count,
-            "document_coverage": count / document_count,
+        topics.append({
+            **row,
+            "document_coverage": row["document_count"] / document_count,
             "keywords": [
-                {
-                    "term": term,
-                    "weight": float(weight),
-                }
+                {"term": term, "weight": float(weight)}
                 for term, weight in keywords[topic_id][:top_words]
                 if term and weight > 0
             ],
-            "representative_documents": [],
-        }
-
-    ranked = (
-        assignments
-        .filter(pl.col("topic_id") >= 0)
-        .sort(
-            [
-                "topic_id",
-                "membership_strength",
-                "document_id",
-            ],
-            descending=[False, True, False],
-        )
-    )
-
-    for row in ranked.iter_rows(named=True):
-        representatives = topics[row["topic_id"]][
-            "representative_documents"
-        ]
-
-        if len(representatives) < top_documents:
-            representatives.append({
-                "document_id": row["document_id"],
-                "membership_strength": row[
-                    "membership_strength"
-                ],
-            })
+        })
 
     outlier_count = int((labels == -1).sum())
 
     return BERTopicResult(
         assignments=assignments,
-        topics=list(topics.values()),
+        topics=topics,
         parameters={
             "n_neighbors": n_neighbors,
             "n_components": n_components,

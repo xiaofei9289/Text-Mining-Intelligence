@@ -160,6 +160,24 @@ def test_document_alignment(backend):
     ] == "test_double"
 
 
+def test_representative_ranking(monkeypatch):
+    def mock_fit(texts, matrix, *args):
+        return [0, 0, 0, -1], [0.9, 0.9, 0.4, 0.0], {
+            0: [("food", 0.5)],
+        }, {"actual_method": "test_double"}
+
+    monkeypatch.setattr(topic, "_fit_model", mock_fit)
+    result = topic.fit_bertopic(
+        make_corpus(), make_representation(), n_neighbors=2,
+        n_components=2, min_cluster_size=2, min_samples=1, top_documents=2,
+    )
+    assert result.topics[0]["document_count"] == 3
+    assert result.topics[0]["representative_documents"] == [
+        {"document_id": "d1", "membership_strength": 0.9},
+        {"document_id": "d3", "membership_strength": 0.9},
+    ]
+
+
 def test_all_outliers(monkeypatch):
     def mock_fit(texts, matrix, *args):
         return (
