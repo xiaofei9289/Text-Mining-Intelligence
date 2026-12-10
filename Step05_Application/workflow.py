@@ -225,8 +225,16 @@ def run_workflow(provenance_path, output_dir, code_commit, tasks, *, bow_options
               'limitations':['Completion means selected workflows executed, not scientific validation.',
                              'Model and reviewer quality, privacy, and costs are caller responsibilities.']}
     report_path, manifest_path = output/'workflow_report.json', output/'workflow_manifest.json'
-    write_json(report_path, report)
-    write_run_manifest(manifest_path, 'text_mining_workflow', {'tasks':order}, code_commit, path,
-                       [report_path, *dict.fromkeys(r['path'] for r in records)])
-    verify_workflow(manifest_path)
+    pending = output/'workflow_manifest.pending.json'
+    # The final manifest is the completion marker: publish only after verification.
+    try:
+        write_json(report_path, report)
+        write_run_manifest(pending, 'text_mining_workflow', {'tasks':order}, code_commit, path,
+                           [report_path, *dict.fromkeys(r['path'] for r in records)])
+        verify_workflow(pending)
+        pending.replace(manifest_path)
+    except BaseException:
+        pending.unlink(missing_ok=True)
+        report_path.unlink(missing_ok=True)
+        raise
     return manifest_path

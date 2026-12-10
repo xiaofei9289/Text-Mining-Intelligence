@@ -290,9 +290,11 @@ The initial architecture excludes:
 
 ## 10. Architecture Status
 
-Version: 0.1.0-draft
+Version: 0.1.0
 
-Status: Phase 0 - Architecture Design
+Status: Phase 0–7 implemented and accepted on bounded fixtures.
 
-The architecture is a design specification.
-Implementation and runtime validation are pending.
+The five-step architecture is implemented. See
+[Phase 7](PHASE7_SYSTEM_INTEGRATION.md) and
+[Core audit](CORE_SYSTEM_AUDIT.md) for limits and the freeze gate.
+Real-model, scale and research validation remain Phase 8 work.

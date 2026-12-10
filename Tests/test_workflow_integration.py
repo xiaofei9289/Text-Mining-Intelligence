@@ -61,3 +61,19 @@ def test_existing_ranking_reuse(tmp_path):
     vocab = root/'entities/entity_vocabulary.json'
     vocab.write_text(vocab.read_text()+'\n')
     with pytest.raises(ValueError,match='Artifact hash mismatch'): verify_workflow(manifest)
+
+
+def test_final_verification_failure_no_completion(corpus_path,tmp_path,monkeypatch):
+    from Step05_Application import workflow
+    out = tmp_path/'failed_publication'
+    def fail(path):
+        assert Path(path).is_file()
+        assert not (out/'workflow_manifest.json').exists()
+        raise RuntimeError('final verification failure')
+    monkeypatch.setattr(workflow,'verify_workflow',fail)
+    with pytest.raises(RuntimeError,match='final verification failure'):
+        run_workflow(corpus_path,out,COMMIT,TASKS)
+    assert (out/'temporal/run_manifest.json').exists()
+    assert not (out/'workflow_manifest.json').exists()
+    assert not (out/'workflow_manifest.pending.json').exists()
+    assert not (out/'workflow_report.json').exists()

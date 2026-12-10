@@ -196,9 +196,10 @@ not an additional architecture layer.
 
 ## 13. Status
 
-Version: 0.1.0-draft
+Version: 0.1.0
 
-Phase 0: Project Initialization.
+Phase 0–7: bounded fixture engineering acceptance completed.
 
-These standards define development requirements.
-Implementation compliance has not yet been validated.
+These standards remain development requirements. The core audit
+records scoped findings; it is not a certification of real-model,
+large-scale or scientific validity. See [Core audit](CORE_SYSTEM_AUDIT.md).
