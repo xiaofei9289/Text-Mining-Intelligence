@@ -16,6 +16,11 @@ embedding = [
     "torch>=2.15.0",
     "transformers>=4.51.0",
 ]
+topic = [
+    "bertopic>=0.17.4",
+    "hdbscan>=0.8.44",
+    "umap-learn>=0.6.0",
+]
 
 [dependency-groups]
 dev = ["pytest"]
