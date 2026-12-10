@@ -1,18 +1,11 @@
-from pathlib import Path
 
 import polars as pl
 import pytest
 
-from Step01_Data_Processing.data_loader import (
-    standardize_corpus,
-)
 from Step03_Text_Mining.ngram_analysis import (
     analyze_ngrams,
     document_ngram_counts,
 )
-
-
-FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def make_corpus(texts: list[str]) -> pl.LazyFrame:
@@ -140,57 +133,12 @@ def test_invalid_n():
         analyze_ngrams(corpus, n=0)
 
 
-@pytest.mark.parametrize(
-    "filename,id_field,text_field,source_id,n,keyword,expected",
-    [
-        (
-            "yelp_reviews.jsonl",
-            "review_id",
-            "text",
-            "yelp",
-            1,
-            "service",
-            3,
-        ),
-        (
-            "research_abstracts.jsonl",
-            "paper_id",
-            "abstract",
-            "papers",
-            2,
-            "transformer models",
-            2,
-        ),
-    ],
-)
-def test_cross_domain_parquet(
-    tmp_path,
-    filename,
-    id_field,
-    text_field,
-    source_id,
-    n,
-    keyword,
-    expected,
-):
-    source = pl.scan_ndjson(FIXTURES / filename)
-
-    corpus = standardize_corpus(
-        source,
-        id_field=id_field,
-        text_field=text_field,
-        source_id=source_id,
-        metadata_fields=[],
-    )
-
-    parquet_path = tmp_path / "corpus.parquet"
-
-    corpus.sink_parquet(
-        parquet_path,
-        engine="streaming",
-    )
-
-    corpus = pl.scan_parquet(parquet_path)
+def test_cross_domain_parquet(cross_domain_corpus):
+    source_id, corpus = cross_domain_corpus
+    n, keyword, expected = {
+        "yelp": (1, "service", 3),
+        "papers": (2, "transformer models", 2),
+    }[source_id]
 
     result = (
         analyze_ngrams(corpus, n=n)

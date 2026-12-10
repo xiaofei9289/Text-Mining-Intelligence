@@ -1,20 +1,15 @@
 import json
-from pathlib import Path
 
 import numpy as np
 import polars as pl
 import pytest
 
-from Step01_Data_Processing.data_loader import (
-    standardize_corpus,
-)
 
 from Step02_Text_Representation import (
     embedding_representation as embedding,
 )
 
 
-FIXTURES = Path(__file__).parent / "fixtures"
 TEST_REVISION = "a" * 40
 
 
@@ -325,51 +320,8 @@ def test_invalid_metadata_shape(
         )
 
 
-@pytest.mark.parametrize(
-    "filename,id_field,text_field,source_id",
-    [
-        (
-            "yelp_reviews.jsonl",
-            "review_id",
-            "text",
-            "yelp",
-        ),
-        (
-            "research_abstracts.jsonl",
-            "paper_id",
-            "abstract",
-            "papers",
-        ),
-    ],
-)
-def test_cross_domain_embeddings(
-    encoder,
-    tmp_path,
-    filename,
-    id_field,
-    text_field,
-    source_id,
-):
-    source = pl.scan_ndjson(
-        FIXTURES / filename
-    )
-
-    corpus = standardize_corpus(
-        source,
-        id_field=id_field,
-        text_field=text_field,
-        source_id=source_id,
-        metadata_fields=[],
-    )
-
-    parquet_path = tmp_path / "corpus.parquet"
-
-    corpus.sink_parquet(
-        parquet_path,
-        engine="streaming",
-    )
-
-    corpus = pl.scan_parquet(parquet_path)
+def test_cross_domain_embeddings(encoder, cross_domain_corpus):
+    _, corpus = cross_domain_corpus
 
     result = build(
         corpus,

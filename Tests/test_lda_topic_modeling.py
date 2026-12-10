@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 
 import numpy as np
 import polars as pl
@@ -7,9 +6,6 @@ import pytest
 
 from scipy.sparse import csr_matrix
 
-from Step01_Data_Processing.data_loader import (
-    standardize_corpus,
-)
 
 from Step02_Text_Representation.bow_representation import (
     build_bow,
@@ -22,9 +18,6 @@ from Step03_Text_Mining.lda_topic_modeling import (
     save_lda,
     load_lda,
 )
-
-
-FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def make_bow() -> BoWRepresentation:
@@ -377,52 +370,10 @@ def test_invalid_metadata_shape(tmp_path):
         load_lda(output_dir)
 
 
-@pytest.mark.parametrize(
-    "filename,id_field,text_field,source_id",
-    [
-        (
-            "yelp_reviews.jsonl",
-            "review_id",
-            "text",
-            "yelp",
-        ),
-        (
-            "research_abstracts.jsonl",
-            "paper_id",
-            "abstract",
-            "papers",
-        ),
-    ],
-)
-def test_cross_domain_lda(
-    tmp_path,
-    filename,
-    id_field,
-    text_field,
-    source_id,
-):
-    source = pl.scan_ndjson(
-        FIXTURES / filename
-    )
+def test_cross_domain_lda(cross_domain_corpus):
+    source_id, corpus = cross_domain_corpus
 
-    corpus = standardize_corpus(
-        source,
-        id_field=id_field,
-        text_field=text_field,
-        source_id=source_id,
-        metadata_fields=[],
-    )
-
-    corpus_path = tmp_path / "corpus.parquet"
-
-    corpus.sink_parquet(
-        corpus_path,
-        engine="streaming",
-    )
-
-    bow = build_bow(
-        pl.scan_parquet(corpus_path)
-    )
+    bow = build_bow(corpus)
 
     result = fit_lda(
         bow,

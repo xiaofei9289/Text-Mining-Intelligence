@@ -1,13 +1,9 @@
 import os
-from pathlib import Path
 
 import numpy as np
 import polars as pl
 import pytest
 
-from Step01_Data_Processing.data_loader import (
-    standardize_corpus,
-)
 
 from Step02_Text_Representation.embedding_representation import (
     EmbeddingRepresentation,
@@ -16,9 +12,6 @@ from Step02_Text_Representation.embedding_representation import (
 from Step03_Text_Mining import (
     bertopic_modeling as topic,
 )
-
-
-FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def make_corpus():
@@ -288,51 +281,8 @@ def test_no_overwrite(backend, tmp_path):
         topic.save_bertopic(result, output_dir)
 
 
-@pytest.mark.parametrize(
-    "filename,id_field,text_field,source_id",
-    [
-        (
-            "yelp_reviews.jsonl",
-            "review_id",
-            "text",
-            "yelp",
-        ),
-        (
-            "research_abstracts.jsonl",
-            "paper_id",
-            "abstract",
-            "papers",
-        ),
-    ],
-)
-def test_cross_domain_topics(
-    backend,
-    tmp_path,
-    filename,
-    id_field,
-    text_field,
-    source_id,
-):
-    source = pl.scan_ndjson(
-        FIXTURES / filename
-    )
-
-    corpus = standardize_corpus(
-        source,
-        id_field=id_field,
-        text_field=text_field,
-        source_id=source_id,
-        metadata_fields=[],
-    )
-
-    path = tmp_path / "corpus.parquet"
-
-    corpus.sink_parquet(
-        path,
-        engine="streaming",
-    )
-
-    corpus = pl.scan_parquet(path)
+def test_cross_domain_topics(backend, cross_domain_corpus):
+    _, corpus = cross_domain_corpus
 
     documents = corpus.select(
         "document_id",

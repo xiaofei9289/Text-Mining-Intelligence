@@ -1,23 +1,16 @@
 import json
-from pathlib import Path
 
 import polars as pl
 import pytest
 
 from scipy.sparse import isspmatrix_csr
 
-from Step01_Data_Processing.data_loader import (
-    standardize_corpus,
-)
 
 from Step02_Text_Representation.bow_representation import (
     build_bow,
     save_bow,
     load_bow,
 )
-
-
-FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def make_corpus(
@@ -250,56 +243,9 @@ def test_invalid_metadata_shape(tmp_path):
         load_bow(output_dir)
 
 
-@pytest.mark.parametrize(
-    "filename,id_field,text_field,source_id,term,expected",
-    [
-        (
-            "yelp_reviews.jsonl",
-            "review_id",
-            "text",
-            "yelp",
-            "service",
-            3,
-        ),
-        (
-            "research_abstracts.jsonl",
-            "paper_id",
-            "abstract",
-            "papers",
-            "transformer",
-            2,
-        ),
-    ],
-)
-def test_cross_domain_bow(
-    tmp_path,
-    filename,
-    id_field,
-    text_field,
-    source_id,
-    term,
-    expected,
-):
-    source = pl.scan_ndjson(
-        FIXTURES / filename
-    )
-
-    corpus = standardize_corpus(
-        source,
-        id_field=id_field,
-        text_field=text_field,
-        source_id=source_id,
-        metadata_fields=[],
-    )
-
-    parquet_path = tmp_path / "corpus.parquet"
-
-    corpus.sink_parquet(
-        parquet_path,
-        engine="streaming",
-    )
-
-    corpus = pl.scan_parquet(parquet_path)
+def test_cross_domain_bow(cross_domain_corpus):
+    source_id, corpus = cross_domain_corpus
+    term, expected = {"yelp": ("service", 3), "papers": ("transformer", 2)}[source_id]
 
     result = build_bow(corpus)
 
