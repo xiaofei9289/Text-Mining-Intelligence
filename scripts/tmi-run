@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Run a command and log full stdout/stderr to terminal_runs.jsonl + markdown summary.
+# Example: scripts/tmi-run pytest Tests/
+
+set -o pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+LOG_PY="$ROOT/.cursor/hooks/log_terminal_run.py"
+OUT="$(mktemp "${TMPDIR:-/tmp}/tmi-run.XXXXXX")"
+CMD_DISPLAY="$*"
+
+"$@" 2>&1 | tee "$OUT"
+exit_code="${PIPESTATUS[0]}"
+
+python3 "$LOG_PY" userShell \
+  --exit-code "$exit_code" \
+  --command "$CMD_DISPLAY" \
+  --output-file "$OUT" || true
+rm -f "$OUT"
+exit "$exit_code"

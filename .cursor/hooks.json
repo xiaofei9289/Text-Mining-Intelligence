@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterShellExecution": [
+      {
+        "command": "python3 .cursor/hooks/log_terminal_run.py afterShellExecution",
+        "timeout": 20
+      }
+    ],
+    "postToolUseFailure": [
+      {
+        "command": "python3 .cursor/hooks/log_terminal_run.py postToolUseFailure",
+        "matcher": "Shell",
+        "timeout": 20
+      }
+    ]
+  }
+}

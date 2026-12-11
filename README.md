@@ -70,15 +70,18 @@ may be selectively adopted where appropriate.
 Development follows incremental vertical slices,
 with automated testing and evidence validation.
 
-### Terminal run log (automatic)
+### Terminal run log (full coverage)
 
-Cursor **project hooks** record each Agent `Shell` invocation:
+| Channel | How |
+|---|---|
+| Agent Shell | `.cursor/hooks.json` (`afterShellExecution`) |
+| Integrated terminal | `.vscode/settings.json` → auto `enable_terminal_log.zsh` |
+| Any terminal in repo | `source scripts/install_terminal_log_chpwd.zsh` in `~/.zshrc` |
+| Command + full output | `scripts/tmi-run pytest Tests/` |
 
-- Markdown: `00handover_document/01ProcessNotes/终端运行检查记录.md`
-- TSV: `Logs/terminal_runs.tsv`
-
-Ensure Hooks are enabled in Cursor settings. Optional
-local terminal: `source scripts/enable_terminal_log.zsh`.
+Artifacts: `00handover_document/01ProcessNotes/终端运行检查记录.md`,
+`Logs/terminal_runs.tsv`, `Logs/terminal_runs.jsonl` (full output).
+Enable Hooks in Cursor settings; open a **new** terminal tab after pull.
 
 ## Application
 
