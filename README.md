@@ -2,23 +2,33 @@
 
 **From Raw Text to Actionable Knowledge**
 
-## Mission
+Evidence-grounded text mining framework for turning unstructured text into
+interpretable, traceable, verifiable, and reproducible findings.
 
-A general-purpose, evidence-grounded text mining
-framework designed to transform unstructured text
-into interpretable, traceable, verifiable,
-reproducible, and actionable knowledge.
+## Status
 
-## Engineering Principles
+The core framework is implemented. The repository contains the data-processing,
+representation, mining, evaluation, and application modules, together with
+automated tests and workflow verification.
 
-- **Simple**: Avoid unnecessary complexity.
-- **General**: Keep core logic domain-independent.
-- **Understandable**: Make responsibilities, inputs,
-  outputs, and dependencies explicit.
-- **Automated**: Automate processing, analysis,
-  testing, validation, and reporting.
-- **Evidence-grounded**: Ground important findings
-  in traceable data, results, evidence, and validation.
+Formal experiments were run on a private, license-restricted course corpus.
+Raw reviews, embeddings, model inputs/outputs, ranking tables, and human-review
+sheets are **not** published in this repository. Independent human quality
+evaluation remains pending, so engineering completion is not a claim of
+scientific accuracy.
+
+## Implemented capabilities
+
+- Data loading, validation, sampling, and Parquet corpus construction
+- Lexical representations (Bag-of-Words, TF-IDF) and dense embeddings
+- Topic discovery with N-gram statistics, LDA, and BERTopic
+- Semantic mapping across grouped objects
+- Entity candidate discovery with optional review
+- Evidence retrieval and descriptive entity ranking
+- Temporal mining of frequency, lexical, and semantic drift
+- Evidence records, run manifests, and artifact verification
+
+See [System Architecture](Docs/ARCHITECTURE.md) and the phase notes in `Docs/`.
 
 ## Architecture
 
@@ -28,86 +38,64 @@ reproducible, and actionable knowledge.
 4. Evaluation
 5. Application
 
-Evidence Management is a cross-cutting mechanism
-throughout all five steps.
+Evidence management is shared across all five steps.
 
-See [System Architecture](Docs/ARCHITECTURE.md)
-for detailed design.
+## Setup
 
-## Planned Capabilities
+Python 3.12 and [uv](https://github.com/astral-sh/uv) are required.
 
-- Topic Discovery
-- Semantic Mapping
-- Entity Discovery
-- Retrieval and Ranking
-- Temporal Mining
+```bash
+uv sync --locked
+uv run --locked python -m pytest Tests/ -q
+```
 
-## Evidence-grounded Knowledge
+Optional extras:
 
-Important findings should include:
+```bash
+uv sync --locked --extra embedding --extra topic --extra evaluation
+```
 
-- Claim
-- Result
-- Evidence
-- Validation
-- Explanation
-- Limitations
-- Provenance
+- `embedding`: dense sentence embeddings
+- `topic`: BERTopic, UMAP, and HDBSCAN
+- `evaluation`: Gensim topic-coherence metrics
 
-## Research Focus
+## Workflow entry points
 
-- Text Representation
-- Text Representation Evaluation
-- Text Representation Learning (future research)
+Python:
 
-## Development Approach
+```python
+from Step05_Application.workflow import run_workflow, verify_workflow
+```
 
-The framework is developed independently from scratch.
+CLI, for workflows that do not require new reviewer calls:
 
-Existing algorithms, libraries, and reusable code
-may be selectively adopted where appropriate.
+```bash
+uv run --locked python -m Step05_Application run config.json
+uv run --locked python -m Step05_Application verify OUTPUT/workflow_manifest.json
+```
 
-Development follows incremental vertical slices,
-with automated testing and evidence validation.
+Entity discovery and sentiment ranking require caller-supplied reviewer
+functions. No external model provider is wired in by default.
 
-### Terminal run log (full coverage)
+## Data and privacy
 
-| Channel | How |
-|---|---|
-| Agent Shell | `.cursor/hooks.json` (`afterShellExecution`) |
-| Integrated terminal | `.vscode/settings.json` → auto `enable_terminal_log.zsh` |
-| Any terminal in repo | `source scripts/install_terminal_log_chpwd.zsh` in `~/.zshrc` |
-| Command + full output | `scripts/tmi-run pytest Tests/` |
+This repository publishes source code, tests, and small synthetic fixtures only.
+It does not include the private course corpus or formal experiment outputs.
 
-Artifacts: `00handover_document/01ProcessNotes/终端运行检查记录.md`,
-`Logs/terminal_runs.tsv`, `Logs/terminal_runs.jsonl` (full output).
-Enable Hooks in Cursor settings; open a **new** terminal tab after pull.
+Do not treat fixture tests, quote matching, or engineering pass rates as
+evidence of semantic accuracy, ranking quality, or causal claims.
 
-## Application
+## Scope and limitations
 
-Yelp review analysis is the first planned application.
-
-The core framework remains independent of
-domain-specific business logic.
-
-## Project Scope
-
-The initial scope includes descriptive analysis,
-exploratory knowledge discovery, hypothesis generation,
+The current scope covers descriptive analysis, exploratory knowledge discovery,
 and evidence-grounded decision support.
 
-Predictive modeling, RAG, agents, tool calling,
-and generative language model training are outside
-the initial scope.
+Predictive modeling, RAG, agents, tool calling, and generative model training
+are outside the current scope.
 
-External LLM APIs may assist semantic validation
-and evidence-constrained explanations.
+Text mining results alone do not establish causality or objective truth.
+Independent human evaluation and cross-domain validation are still open.
 
-Text mining results alone do not establish causality
-or objective truth.
+## License
 
-## Development Status
-
-Phase 0: Project Initialization.
-
-Core text mining capabilities are not yet implemented.
+MIT. See [LICENSE](LICENSE).
